@@ -1,0 +1,7 @@
+# claudeailab experiment route course
+
+This course follows the real Next route at src/app/api/experiments/[id]/route.ts and the Drizzle schema at src/db/schema.ts. The bounded CRUD correction makes missing experiment PATCH and DELETE requests return 404. Before the change, PATCH ran an UPDATE, selected no row, and still returned a 200 response containing undefined fields; DELETE always returned success even when no row matched. The corrected route checks existence before mutation for both operations.
+
+The production-source runtime is tests/runtime-experiment-route.test.mjs, with evidence at evidence/crud-b08-astra-runtime.log. It loads the actual route through tests/helpers/load-typescript.mjs and supplies explicit NextResponse, Drizzle predicate, schema, and database contracts. The test covers missing PATCH, missing DELETE, and successful archive. These doubles prove branch ordering and update payloads, not a live Next server or SQLite transaction. Read the source map and worked change before evaluating the practice answers.
+Source links: [experiment route](../src/app/api/experiments/[id]/route.ts), [schema](../src/db/schema.ts), [runtime regression](../tests/runtime-experiment-route.test.mjs), and [original snapshot](snapshots/src-app-api-experiments-id-route.ts.before).
+The route contract is now explicit for callers, which makes stale experiment links observable instead of silently successful.
